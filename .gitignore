@@ -1,0 +1,8 @@
+.env
+**/.env
+__pycache__/
+*.pyc
+.DS_Store
+Dataset_cleaning/pii_eval/out/
+Dataset_cleaning/pii_eval/responses/
+Dataset_cleaning/pii_eval/tests/tmp/

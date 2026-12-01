@@ -1,0 +1,13 @@
+# One entry per model. Only Gemini is wired up for Phase 1.
+# Free-tier limits are per model and per project: copy yours from AI Studio > Rate limits.
+
+gemini-flash:
+  provider: gemini
+  model_id: gemini-3.5-flash-lite     # newest stable Flash listed for this key on 2026-11-27; never use a "-latest" alias
+  api_key_env: GEMINI_API_KEY
+  temperature: 0
+  max_output_tokens: 2048
+  thinking_level: low            # Gemini 3.x setting; use thinking_budget: 0 instead for 2.5 models
+  safety: provider_default       # provider_default | block_none; keep fixed for the whole study
+  rpm: 3                         # requests per minute, from AI Studio
+  rpd: 500                       # cap per run of send_requests.py (AI Studio shows no daily limit; a per-day 429 stops the run)
