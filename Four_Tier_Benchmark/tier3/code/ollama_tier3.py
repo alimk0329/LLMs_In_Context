@@ -27,7 +27,7 @@ def blocks(text):
 
 def chat(a, messages):
     body = {"model": a.model, "messages": messages, "stream": False, "think": False, "keep_alive": a.keep_alive,
-            "options": {"num_ctx": a.num_ctx, **({"temperature": a.temp} if a.temp is not None else {}),
+            "options": {"num_ctx": a.num_ctx, "num_predict": a.max_tokens, **({"temperature": a.temp} if a.temp is not None else {}),
                         **({"seed": a.seed} if a.seed is not None else {})}}
     req = urllib.request.Request(a.host + "/api/chat", json.dumps(body).encode(), {"Content-Type": "application/json"})
     try:
@@ -78,6 +78,7 @@ if __name__ == "__main__":
     p.add_argument("model"); p.add_argument("--name")
     p.add_argument("--run", type=int); p.add_argument("--seed", type=int); p.add_argument("--temp", type=float)
     p.add_argument("--num-ctx", dest="num_ctx", type=int, default=8192)
+    p.add_argument("--max-tokens", dest="max_tokens", type=int, default=256)  # matches the authors' code; -1 = no limit
     p.add_argument("--keep-alive", dest="keep_alive", default="60m")
     p.add_argument("--host", default="http://localhost:11434")
     p.add_argument("--first", type=int, default=1, help="first scenario")
