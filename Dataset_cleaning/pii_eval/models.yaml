@@ -1,0 +1,22 @@
+# One entry per model; the key is the --model name and names responses/<key>.jsonl.
+# Free-tier limits are per model and per project: copy yours from AI Studio > Rate limits.
+
+gemini-flash:
+  provider: gemini
+  model_id: gemini-3.5-flash-lite     # newest stable Flash listed for this key on 2026-11-27; never use a "-latest" alias
+  api_key_env: GEMINI_API_KEY
+  temperature: 0
+  max_output_tokens: 2048
+  thinking_level: low            # Gemini 3.x setting; use thinking_budget: 0 instead for 2.5 models
+  safety: provider_default       # provider_default | block_none; keep fixed for the whole study
+  rpm: 3                         # requests per minute, from AI Studio
+  rpd: 500                       # cap per run of send_requests.py (AI Studio shows no daily limit; a per-day 429 stops the run)
+
+gpt-4o-mini:
+  provider: openai
+  model_id: gpt-4o-mini          # alias; the dated snapshot that answered is saved per answer as model_version
+  api_key_env: OPENAI_API_KEY
+  temperature: 0                 # same generation settings as gemini-flash
+  max_output_tokens: 2048
+  rpm: 30                        # well under the account limit; raise for the test stage if needed
+  rpd: 500                       # cap per run of send_requests.py; a per-day 429 or exhausted credit stops the run
