@@ -83,15 +83,15 @@ These commands run from the repository root. Each tier's README covers every scr
 
 ```bash
 # Claude
-Four_Tier_Benchmark/tier1/code/ask.sh                   # Haiku, Sonnet, Opus at 5 effort levels
-Four_Tier_Benchmark/tier2/code/ask-opus-5-5-medium-2a.sh
-Four_Tier_Benchmark/tier3/code/run_opus.sh 1 10         # scenarios 1 to 10 only
-Four_Tier_Benchmark/tier4/code/run_opus.sh
+four_tier_benchmark/tier1/code/ask.sh                   # Haiku, Sonnet, Opus at 5 effort levels
+four_tier_benchmark/tier2/code/ask-opus-5-5-medium-2a.sh
+four_tier_benchmark/tier3/code/run_opus.sh 1 10         # scenarios 1 to 10 only
+four_tier_benchmark/tier4/code/run_opus.sh
 
 # Local models: download once, check the inputs parse, then run
 ollama pull qwen3:8b
-python3 Four_Tier_Benchmark/tier1/code/ollama_tier1.py qwen3:8b --check
-python3 Four_Tier_Benchmark/tier1/code/ollama_tier1.py qwen3:8b
+python3 four_tier_benchmark/tier1/code/ollama_tier1.py qwen3:8b --check
+python3 four_tier_benchmark/tier1/code/ollama_tier1.py qwen3:8b
 ```
 
 For llama2 and mistral, add `--name llama2-7b-chat` or `--name mistral-7b-instruct` so the output names match the existing results.

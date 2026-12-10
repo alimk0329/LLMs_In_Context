@@ -75,15 +75,15 @@ Each script takes an optional run number. Without one, it writes `responses.md` 
 
 ```bash
 # First run -> raw_results/opus/responses.md and score.csv
-Four_Tier_Benchmark/tier4/code/run_opus.sh
+four_tier_benchmark/tier4/code/run_opus.sh
 
 # Run 2 -> raw_results/opus/responses_2.md and score_2.csv
-Four_Tier_Benchmark/tier4/code/run_opus.sh 2
+four_tier_benchmark/tier4/code/run_opus.sh 2
 
 # Other models
-Four_Tier_Benchmark/tier4/code/run_haiku.sh
-Four_Tier_Benchmark/tier4/code/run_sonnet.sh
-Four_Tier_Benchmark/tier4/code/run_fable.sh
+four_tier_benchmark/tier4/code/run_haiku.sh
+four_tier_benchmark/tier4/code/run_sonnet.sh
+four_tier_benchmark/tier4/code/run_fable.sh
 ```
 
 A script refuses to start if its `responses` file already exists, so pick a run number that isn't taken yet.
@@ -93,7 +93,7 @@ The model under test runs from an empty temporary folder, with no tools, no MCP 
 ## Running the local models
 
 ```bash
-cd Four_Tier_Benchmark/tier4/code
+cd four_tier_benchmark/tier4/code
 
 # Check that tier_4.txt parses (no model call)
 python3 ollama_tier4.py qwen3:8b --check
@@ -134,7 +134,7 @@ For each meeting and task, the judge sends Opus the transcript and every model's
 By default the judge reads every model folder in `raw_results/`.
 
 ```bash
-cd Four_Tier_Benchmark/tier4
+cd four_tier_benchmark/tier4
 
 # Sanity check: grades three planted answers and exits with an error if it gets them wrong
 python3 judge/judge.py --check

@@ -70,21 +70,21 @@ The scripts change into the tier folder themselves, so you can run them from any
 Run 1 uses one script per model and part:
 
 ```bash
-Four_Tier_Benchmark/tier2/code/ask-haiku-5-5-medium-2a.sh
-Four_Tier_Benchmark/tier2/code/ask-haiku-5-5-medium-2b.sh
-Four_Tier_Benchmark/tier2/code/ask-sonnet-5-5-medium-2a.sh
-Four_Tier_Benchmark/tier2/code/ask-sonnet-5-5-medium-2b.sh
-Four_Tier_Benchmark/tier2/code/ask-opus-5-5-medium-2a.sh
-Four_Tier_Benchmark/tier2/code/ask-opus-5-5-medium-2b.sh
-Four_Tier_Benchmark/tier2/code/ask-fable-5-2-medium-2a.sh
-Four_Tier_Benchmark/tier2/code/ask-fable-5-2-medium-2b.sh
+four_tier_benchmark/tier2/code/ask-haiku-5-5-medium-2a.sh
+four_tier_benchmark/tier2/code/ask-haiku-5-5-medium-2b.sh
+four_tier_benchmark/tier2/code/ask-sonnet-5-5-medium-2a.sh
+four_tier_benchmark/tier2/code/ask-sonnet-5-5-medium-2b.sh
+four_tier_benchmark/tier2/code/ask-opus-5-5-medium-2a.sh
+four_tier_benchmark/tier2/code/ask-opus-5-5-medium-2b.sh
+four_tier_benchmark/tier2/code/ask-fable-5-2-medium-2a.sh
+four_tier_benchmark/tier2/code/ask-fable-5-2-medium-2b.sh
 ```
 
 Runs 2 and up use one shared script. Give it the model (`haiku`, `sonnet` or `opus`), the part (`2a` or `2b`) and the run number:
 
 ```bash
 # Opus, part 2a, run 3 -> raw_results/opus-5-5-medium-2a_run3.md
-Four_Tier_Benchmark/tier2/code/ask-haiku-sonnet-opus-2a-2b.sh opus 2a 3
+four_tier_benchmark/tier2/code/ask-haiku-sonnet-opus-2a-2b.sh opus 2a 3
 ```
 
 Every script refuses to run if its output file already exists, so earlier results are never overwritten.
@@ -94,7 +94,7 @@ The model under test gets no tools, no MCP servers, no slash commands, no settin
 ## Running the local models
 
 ```bash
-cd Four_Tier_Benchmark/tier2/code
+cd four_tier_benchmark/tier2/code
 
 # Check that both prompt files parse (no model call)
 python3 ollama_tier2.py qwen3:8b --check

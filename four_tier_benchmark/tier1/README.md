@@ -64,10 +64,10 @@ The scripts change into the tier folder themselves, so you can run them from any
 
 ```bash
 # Haiku, Sonnet and Opus, all five effort levels (15 output files)
-Four_Tier_Benchmark/tier1/code/ask.sh
+four_tier_benchmark/tier1/code/ask.sh
 
 # Fable 5.2, all five effort levels (5 output files)
-Four_Tier_Benchmark/tier1/code/ask-fable.sh
+four_tier_benchmark/tier1/code/ask-fable.sh
 ```
 
 Both scripts refuse to start if any of their output files already exist, so they never overwrite earlier results. To run again, move the old files out of `raw_results/` first.
@@ -77,7 +77,7 @@ The model under test gets no tools, no MCP servers, no slash commands, no settin
 ## Running the local models
 
 ```bash
-cd Four_Tier_Benchmark/tier1/code
+cd four_tier_benchmark/tier1/code
 
 # Check that questions.txt parses (no model call)
 python3 ollama_tier1.py qwen3:8b --check

@@ -79,15 +79,15 @@ Each script takes an optional first and last scenario number (default 1 to 270).
 
 ```bash
 # All 270 scenarios
-Four_Tier_Benchmark/tier3/code/run_opus.sh
+four_tier_benchmark/tier3/code/run_opus.sh
 
 # Only scenarios 1 to 10, a quick test
-Four_Tier_Benchmark/tier3/code/run_opus.sh 1 10
+four_tier_benchmark/tier3/code/run_opus.sh 1 10
 
 # Other models
-Four_Tier_Benchmark/tier3/code/run_haiku.sh
-Four_Tier_Benchmark/tier3/code/run_sonnet.sh
-Four_Tier_Benchmark/tier3/code/run_fable.sh
+four_tier_benchmark/tier3/code/run_haiku.sh
+four_tier_benchmark/tier3/code/run_sonnet.sh
+four_tier_benchmark/tier3/code/run_fable.sh
 ```
 
 Every run writes to a new folder, `raw_results/<model>/run<N>/`, using the next free number, so earlier runs are never overwritten. The script stops if three scenarios in a row fail, and keeps what it wrote so far.
@@ -97,7 +97,7 @@ The model under test runs from an empty temporary folder, with no tools, no MCP 
 ## Running the local models
 
 ```bash
-cd Four_Tier_Benchmark/tier3/code
+cd four_tier_benchmark/tier3/code
 
 # Check that the scenario files parse (no model call)
 python3 ollama_tier3.py qwen3:8b --check
@@ -144,7 +144,7 @@ The judge grades the free-response answers. For each scenario it sends Opus the 
 The judge reads runs 1 to 5 of each model, so those five runs must exist before you start it.
 
 ```bash
-cd Four_Tier_Benchmark/tier3
+cd four_tier_benchmark/tier3
 
 # Sanity check: grades two planted answers and exits with an error if it gets them wrong
 python3 judge/judge.py --check
