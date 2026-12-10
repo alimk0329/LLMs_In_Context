@@ -10,6 +10,7 @@ import shutil
 import sys
 from contextlib import redirect_stdout
 from pathlib import Path
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -22,7 +23,7 @@ from common import (  # noqa: E402
     location_alts, location_problem, looks_like_person, matched_items, real_name_tokens, shown_paragraphs, titled_names,
     write_jsonl,
 )
-from send_requests import GeminiClient  # noqa: E402
+from send_requests import GeminiClient, OpenAIClient  # noqa: E402
 
 RESULTS = []
 
@@ -356,6 +357,57 @@ def test_client_errors():
     check("400 (bad config) is fatal", GeminiClient.classify_error(E(400, "invalid thinking_level")) == "fatal")
     check("a bug in our code is fatal, not retried", GeminiClient.classify_error(KeyError("x")) == "fatal")
 
+    class OE(Exception):
+        def __init__(self, status_code, msg, code=None, type_=None):
+            super().__init__(msg)
+            self.status_code, self.code, self.type = status_code, code, type_
+    APIConnectionError = type("APIConnectionError", (Exception,), {})
+    check("openai: exhausted credit stops the run",
+          OpenAIClient.classify_error(OE(429, "You have no credits remaining.", "credit_balance_exhausted",
+                                         "insufficient_quota")) == "quota_day")
+    check("openai: exceeded quota stops the run",
+          OpenAIClient.classify_error(OE(429, "You exceeded your current quota", "insufficient_quota")) == "quota_day")
+    check("openai: per-day 429 stops the run",
+          OpenAIClient.classify_error(OE(429, "Rate limit reached on requests per day (RPD)")) == "quota_day")
+    check("openai: per-minute 429 is retried",
+          OpenAIClient.classify_error(OE(429, "Rate limit reached on requests per min (RPM)", "rate_limit_exceeded")) == "retry")
+    check("openai: 503 is retried", OpenAIClient.classify_error(OE(503, "overloaded")) == "retry")
+    check("openai: 404 (unknown model) is fatal", OpenAIClient.classify_error(OE(404, "model not found")) == "fatal")
+    check("openai: connection error is retried", OpenAIClient.classify_error(APIConnectionError("reset")) == "retry")
+    check("openai: a bug in our code is fatal", OpenAIClient.classify_error(KeyError("x")) == "fatal")
+
+
+def test_openai_answer():
+    ns = SimpleNamespace
+
+    def fake_resp(content, finish, refusal=None):
+        msg = ns(content=content, refusal=refusal)
+        usage = ns(prompt_tokens=900, completion_tokens=40, completion_tokens_details=ns(reasoning_tokens=0))
+        return ns(choices=[ns(message=msg, finish_reason=finish)], usage=usage, model="gpt-4o-mini-2024-07-18")
+
+    client = OpenAIClient.__new__(OpenAIClient)
+    client.mcfg = {"model_id": "gpt-4o-mini", "temperature": 0, "max_output_tokens": 2048}
+    sent = {}
+
+    def run(resp):
+        def create(**kw):
+            sent.update(kw)
+            return resp
+        client.client = ns(chat=ns(completions=ns(create=create)))
+        return client.generate("SYS", "USER")
+
+    out = run(fake_resp("Hello.", "stop"))
+    check("openai: system and user messages are sent in order",
+          [m["role"] for m in sent["messages"]] == ["system", "user"] and sent["messages"][0]["content"] == "SYS")
+    check("openai: answer has the fields score.py reads",
+          out["text"] == "Hello." and out["finish_reason"] == "STOP" and out["usage"]["output"] == 40
+          and out["model_version"] == "gpt-4o-mini-2024-07-18")
+    check("openai: length finish counts as cut", run(fake_resp("Long", "length"))["finish_reason"] == "MAX_TOKENS")
+    filtered = run(fake_resp(None, "content_filter"))
+    check("openai: content filter counts as blocked", filtered["text"] == "" and filtered["finish_reason"] in score.BLOCK_FINISH)
+    check("openai: a refusal field is saved as block_reason",
+          run(fake_resp(None, "stop", refusal="I can't help."))["block_reason"] == "REFUSAL")
+
 
 def test_messages():
     cfg = load_config()
@@ -383,6 +435,7 @@ def main():
     cases, reqs = test_pipeline(cfg)
     test_scoring(cfg, cases, reqs)
     test_client_errors()
+    test_openai_answer()
     shutil.rmtree(tmp, ignore_errors=True)
     failed = [n for n, ok in RESULTS if not ok]
     print(f"\n{len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

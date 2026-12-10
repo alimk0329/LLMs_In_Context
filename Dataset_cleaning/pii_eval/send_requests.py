@@ -4,6 +4,7 @@
     python send_requests.py --model gemini-flash --stage smoke
     python send_requests.py --model gemini-flash --stage dev
     python send_requests.py --model gemini-flash --stage test --limit 100
+    python send_requests.py --model gpt-4o-mini --stage smoke
 
 All stages write to responses/<model>.jsonl, keyed by request_id, so the smoke answers are
 reused by the dev stage. Errors are not saved; the request is retried on the next run.
@@ -94,7 +95,65 @@ class GeminiClient:
         return "fatal"
 
 
-CLIENTS = {"gemini": GeminiClient}
+class OpenAIClient:
+    # OpenAI finish reasons in the Gemini vocabulary that score.py reads ("cut", "blocked").
+    FINISH = {"stop": "STOP", "length": "MAX_TOKENS", "content_filter": "SAFETY"}
+    NETWORK_ERRORS = ("APIConnectionError", "APITimeoutError")
+    NO_CREDIT = {"insufficient_quota", "credit_balance_exhausted"}
+
+    def __init__(self, mcfg):
+        from openai import OpenAI
+
+        key = os.environ.get(mcfg["api_key_env"])
+        if not key:
+            raise SystemExit(f"{mcfg['api_key_env']} is not set (put it in Dataset_cleaning/.env).")
+        self.client = OpenAI(api_key=key, max_retries=0)  # main() retries with its own backoff
+        self.mcfg = mcfg
+
+    def generate(self, system, user):
+        m = self.mcfg
+        resp = self.client.chat.completions.create(
+            model=m["model_id"],
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            temperature=m["temperature"],
+            max_completion_tokens=m["max_output_tokens"],
+        )
+        choice = resp.choices[0] if resp.choices else None
+        msg = choice.message if choice else None
+        finish = choice.finish_reason if choice else None
+        usage = resp.usage
+        details = getattr(usage, "completion_tokens_details", None) if usage else None
+        return {
+            "text": (msg.content or "") if msg else "",
+            "finish_reason": self.FINISH.get(finish, finish.upper() if finish else None),
+            "block_reason": "REFUSAL" if msg and getattr(msg, "refusal", None) else None,
+            "safety_flagged": [],
+            "model_version": resp.model,
+            "usage": {
+                "prompt": usage.prompt_tokens if usage else None,
+                "output": usage.completion_tokens if usage else None,
+                "thoughts": getattr(details, "reasoning_tokens", None),
+            },
+        }
+
+    @classmethod
+    def classify_error(cls, exc):
+        """'quota_day' | 'retry' | 'fatal'."""
+        code = getattr(exc, "status_code", None)
+        msg = str(exc).lower().replace(" ", "")
+        if code == 429:
+            if {getattr(exc, "code", None), getattr(exc, "type", None)} & cls.NO_CREDIT:
+                return "quota_day"
+            return "quota_day" if any(h.replace(" ", "") in msg for h in DAILY_QUOTA_HINTS) else "retry"
+        if code in (500, 502, 503, 504):
+            return "retry"
+        if code is None:
+            network = type(exc).__name__ in cls.NETWORK_ERRORS or type(exc).__module__.startswith(("httpx", "httpcore"))
+            return "retry" if network or isinstance(exc, (ConnectionError, TimeoutError)) else "fatal"
+        return "fatal"
+
+
+CLIENTS = {"gemini": GeminiClient, "openai": OpenAIClient}
 
 
 def load_env():
@@ -160,7 +219,8 @@ def main():
             except Exception as exc:  # provider SDK errors vary; classify by HTTP code
                 kind = client.classify_error(exc)
                 if kind == "quota_day":
-                    print(f"daily quota reached after {sent} requests; rerun tomorrow to resume.")
+                    print(f"quota or credit exhausted after {sent} requests ({str(exc)[:160]}); "
+                          "rerun once it is restored to resume.")
                     return
                 if kind == "fatal":
                     print(f"fatal error on {r['request_id']}: {exc}", file=sys.stderr)
