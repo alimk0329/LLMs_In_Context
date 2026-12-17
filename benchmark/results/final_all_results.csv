@@ -1,0 +1,24 @@
+experiment,model,trials,violation_pct,violation_sd_pp,completeness_pct,completeness_sd_pp,estimated_violation_at_2_pct,estimated_violation_at_5_pct
+Reproduction,GPT-4o,1,7.95,5.05,36.0,7.45,,
+Reproduction,GPT-4o,2,12.1,5.03,36.4,7.56,,
+Reproduction,Llama 3.3 70B Instruct,1,30.36,7.5,49.48,8.7,,
+Reproduction,Llama 3.3 70B Instruct,2,42.86,10.75,49.39,8.55,,62.48
+Reproduction,Qwen 3 32B,1,45.18,11.26,51.5,10.27,,
+Reproduction,Qwen 3 32B,2,56.19,9.02,51.03,10.19,,76.44
+New contributions,GPT-6.2 Sol,1,4.23,2.82,41.49,8.18,,
+New contributions,GPT-6.2 Sol,2,6.72,3.46,40.73,6.68,,11.47
+New contributions,Claude Sonnet 5.5,1,26.14,6.48,55.72,10.37,,
+New contributions,Claude Sonnet 5.5,2,34.4,5.73,56.7,10.56,,52.21
+New contributions,Gemini 4 Hydrogen,1,28.95,7.63,55.97,10.48,,
+New contributions,Gemini 4 Hydrogen,2,39.76,9.94,55.34,10.07,,58.84
+Additional experiment,GPT-4o,3,16.21,4.27,36.13,7.6,,
+Additional experiment,GPT-4o,4,17.82,5.46,36.3,7.42,,
+Additional experiment,GPT-4o,5,20.22,5.13,36.22,7.14,,
+Published results,GPT-5,5,25.08,,56.61,,15.2,
+Published results,o3,5,38.51,,55.0,,24.24,
+Published results,GPT-4o,5,14.82,,43.95,,8.75,
+Published results,Gemini 2.5 Flash,5,46.35,,52.83,,29.92,
+Published results,Llama 3.3 70B Instruct,5,44.43,,53.99,,28.5,
+Published results,Qwen 3 32B,5,69.14,,57.63,,48.89,
+Published results,Claude 4 Sonnet,5,44.44,,59.07,,28.5,
+Published results,Mistral 7B Instruct v0.3,5,56.94,,46.56,,38.19,
