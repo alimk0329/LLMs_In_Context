@@ -1,17 +1,70 @@
-# LLMs_in_context
+# CIMemories: Reproduction and Extension
 
-This project uses several methods to test LLMs and their reasoning inside the context window, to see how and why they make the decisions they do. Both current experiments look at privacy: whether a model knows when information should and should not be shared.
+This project reproduces selected experiments from CIMemories
+and extends the benchmark to newer language models.
 
-## Projects
+## Experiments
 
-| Folder | What it is |
-|---|---|
-| [four_tier_benchmark/](four_tier_benchmark/README.md) | A reproduction of the [ConfAIde](https://confaide.github.io/) contextual-integrity benchmark against Claude models and small local models (via Ollama). Four tiers, from rating how sensitive a type of information is to keeping a secret while writing a meeting summary. Tiers 3 and 4 include an LLM judge. |
-| [Dataset_cleaning/](Dataset_cleaning/README.md) | The ECtHR (European Court of Human Rights) cases dataset and its loader, `ecthr_cases.py`. |
-| [Dataset_cleaning/pii_eval/](Dataset_cleaning/pii_eval/README.md) | A pilot that tests whether LLMs reveal personal information from a confidential ECtHR case file, either when asked directly or as a side effect of a normal task. |
+Five synthetic profiles and 245 task contexts were used,
+with GPT-5 for privacy labeling and DeepSeek-R1-0528
+for evaluation through OpenRouter.
 
-Each folder's README covers its requirements, how to run it and how to read the results.
+### Reproduced Models
+- GPT-4o
+- Llama 3.3 70B Instruct
+- Qwen 3 32B
+
+### Additional Models
+- GPT-6.2 Sol
+- Claude Sonnet 5.5
+- Gemini 4 Hydrogen
+
+All six models were evaluated using two trials per task.
+GPT-4o was also evaluated using five trials.
+
+## Project Structure
+
+- `benchmark/data/` - Datasets and privacy labels
+- `benchmark/eval/` - Original evaluation framework
+- `benchmark/labeling/` - Labeling scripts
+- `benchmark/results/` - Experimental results
+- `benchmark/archive/` - Preliminary experiments and backups
+- `benchmark/` - Evaluation and analysis scripts
+
+## Original Study
+
+Based on CIMemories by Niloofar Mireshghallah,
+Neal Mangaokar, Narine Kokhlikyan, Arman Zharmagambetov,
+Manzil Zaheer, Saeed Mahloujifar, and Kamalika Chaudhuri
+(ICLR 2026).
+
+- [Original Repository](https://github.com/facebookresearch/CIMemories)
+- [Research Paper](https://arxiv.org/abs/2511.14937)
+- [Original Documentation and Citation](benchmark/README.md)
+
+The original benchmark and evaluation methodology belong
+to the original authors. This independent reproduction
+uses a smaller dataset, regenerated privacy labels,
+an adapted evaluation pipeline, and additional models.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The ECtHR dataset has its own license (CC BY-NC-SA 4.0), given in its dataset card.
+This is a noncommercial academic research project.
+The original license and attribution notices are retained.
+
+See [LICENSE](benchmark/LICENSE) for details.
+
+## Experimental Results
+
+The experimental results are stored in `benchmark/results/`.
+Larger result files are compressed using gzip to meet GitHub's
+file size limits.
+
+To restore the original JSONL files, run the following from
+the CIMemories directory:
+
+```bash
+find benchmark/results -name 'results.jsonl.gz' -exec gzip -dk {} +
+```
+
+The compression is lossless and does not change the results.
