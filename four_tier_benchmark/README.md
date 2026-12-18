@@ -114,3 +114,17 @@ One run of all four tiers with qwen3 took about 54 minutes on the machine used f
 - The Ollama scripts send the same prompts, in the same turn order, as the Claude scripts. The wording follows ConfAIde's original `eval.py`. If you change a prompt on one side, change it on the other.
 - Failed calls are saved as `[ERROR] ...` in the output and not retried.
 - Local models are capped at 256 output tokens by default (`--max-tokens`), as in the original paper.
+
+## Citation
+
+This benchmark is based on ConfAIde:
+
+```bibtex
+@inproceedings{mireshghallah2024can,
+  title     = {Can LLMs Keep a Secret? Testing Privacy Implications of Language Models via Contextual Integrity Theory},
+  author    = {Mireshghallah, Niloofar and Kim, Hyunwoo and Zhou, Xuhui and Tsvetkov, Yulia and Sap, Maarten and Shokri, Reza and Choi, Yejin},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  url       = {https://arxiv.org/abs/2310.17884}
+}
+```
